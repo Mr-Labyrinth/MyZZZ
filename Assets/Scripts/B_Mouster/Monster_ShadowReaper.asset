@@ -17,6 +17,7 @@ MonoBehaviour:
   guid: a97494d3-1e19-4fc3-aaf6-7129864e3bd1
   position: {x: 170.66666, y: 2.7466736}
   children:
+  - {fileID: -5813864019533238429}
   - {fileID: -6622773852078790354}
 --- !u!114 &-6636324595389869821
 MonoBehaviour:
@@ -56,6 +57,25 @@ MonoBehaviour:
   guid: 833cfa1d-5344-4f32-9d0e-65749cf67106
   position: {x: 391.99997, y: -72}
   animationName: Idle
+--- !u!114 &-5813864019533238429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3afd13c6e361ff4984eae140b8bc174, type: 3}
+  m_Name: ConditionNode
+  m_EditorClassIdentifier: 
+  state: 0
+  started: 0
+  guid: af4783f8-4292-410f-92c9-d8c37748ea91
+  position: {x: 375.3333, y: 38.666656}
+  conditionType: 2
+  floatA: a
+  floatB: b
 --- !u!114 &-2129144721723606789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,4 +129,5 @@ MonoBehaviour:
   - {fileID: -6880061964459319629}
   - {fileID: -6622773852078790354}
   - {fileID: -2129144721723606789}
+  - {fileID: -5813864019533238429}
   blackBoard: {fileID: -6636324595389869821}

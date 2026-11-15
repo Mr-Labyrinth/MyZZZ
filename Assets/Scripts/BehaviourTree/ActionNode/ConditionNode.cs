@@ -32,7 +32,6 @@ public class ConditionNode : ActionNode
 
     protected override State OnUpdate()
     {
-        if (blackBoard is null) Debug.Log("blackBoard is null");
         blackBoard.TryGetFloat(floatA, out float a);
         blackBoard.TryGetFloat(floatB, out float b);
         switch (conditionType)

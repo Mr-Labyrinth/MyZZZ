@@ -4,7 +4,7 @@
         <editor:ToolbarMenu text="Assets " />
     </editor:Toolbar>
     <SplitView fixed-pane-initial-dimension="300">
-        <SplitView orientation="Vertical" fixed-pane-initial-dimension="400">
+        <SplitView orientation="Vertical" fixed-pane-initial-dimension="200">
             <engine:VisualElement style="flex-grow: 1;">
                 <engine:Label text="Inspector" style="background-color: rgb(20, 20, 20);" />
                 <InspectorView />
