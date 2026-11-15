@@ -31,7 +31,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   intData: []
-  floatData: []
+  floatData:
+  - key: a
+    value: 1
+  - key: b
+    value: 0
   boolData: []
   stringData: []
   vector3Data: []
@@ -50,7 +54,7 @@ MonoBehaviour:
   state: 0
   started: 0
   guid: 833cfa1d-5344-4f32-9d0e-65749cf67106
-  position: {x: 417.65335, y: -110}
+  position: {x: 391.99997, y: -72}
   animationName: Idle
 --- !u!114 &-2129144721723606789
 MonoBehaviour:

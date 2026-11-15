@@ -111,7 +111,46 @@ public class BehaviourTree : ScriptableObject
         BehaviourTree treeClone = Instantiate(this);
         treeClone.rootNode = rootNode.Clone();
         treeClone.blackBoard = Instantiate(blackBoard);
+        treeClone.nodes.Clear();
+        treeClone.SetBlackBoard(treeClone.rootNode);
         return treeClone;
+    }
+
+    private void SetBlackBoard(Node node)
+    {
+        if(node is RootNode root)
+        {
+            this.nodes.Add(root);
+            root.SetBlackBoard(blackBoard);
+            if (root.child != null)
+            {
+                SetBlackBoard(root.child);
+            }
+        }
+        else if (node is CompositeNode composite)
+        {
+            this.nodes.Add(composite);
+            composite.SetBlackBoard(blackBoard);
+            for(int i = 0; i < composite.children.Count; i++)
+            {
+                SetBlackBoard(composite.children[i]);
+            }
+        }
+        else if(node is DecoratorNode decorator)
+        {
+            this.nodes.Add(decorator);
+            decorator.SetBlackBoard(blackBoard);
+            if (decorator.child != null)
+            {
+                SetBlackBoard(decorator.child);
+            }
+        }
+        else if(node is ActionNode action)
+        {
+            this.nodes.Add(action);
+            action.SetBlackBoard(blackBoard);
+            return;
+        }
     }
 
     public void Bind(GameObject gameObject)
