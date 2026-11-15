@@ -30,6 +30,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f554a8bbdff2d3a46aeef2e04cdcde04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  intData: []
+  floatData: []
+  boolData: []
+  stringData: []
+  vector3Data: []
 --- !u!114 &-6622773852078790354
 MonoBehaviour:
   m_ObjectHideFlags: 0

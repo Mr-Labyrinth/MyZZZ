@@ -15,7 +15,7 @@ public abstract class Node : ScriptableObject
     [HideInInspector] public string guid;
     [HideInInspector] public Vector2 position;
 
-    private BlackBoard blackBoard;
+    protected BlackBoard blackBoard;
 
     public State Update()
     {
