@@ -7,6 +7,7 @@ public class UIManager : SingleMomoBase<UIManager>
     [SerializeField]
     private UIConfig config;
 
+    [SerializeField]
     private GameObject HUD;
     private InputSystem inputActions;
     private bool isPaused = false;
@@ -17,7 +18,7 @@ public class UIManager : SingleMomoBase<UIManager>
     }
     private void Start()
     {
-        HUD.SetActive(false);
+        HUD.SetActive(true);
     }
 
     private void OnEnable()
@@ -42,11 +43,13 @@ public class UIManager : SingleMomoBase<UIManager>
 
     private void openMenu()
     {
+        isPaused = true;
         HUD.SetActive(false);
     }
 
     private void closeMenu()
     {
+        isPaused = false;
         HUD.SetActive(true);
     }
 
