@@ -5,41 +5,68 @@ public class MusicManager : SingleMomoBase<MusicManager>
 {
     [Header("Audio Source")]
     [SerializeField]
-    private AudioSource audioSource;
+    private AudioSource musicSource;
+
+    ObjectPool<AudioSource> audioPool;
 
     [Header("Settings")]
     [SerializeField]
     private AudioClip defaultBGM;// 默认背景音乐
+
     [Range(0f, 1f)]
     [SerializeField]
-    private float defaultVolume = 0.5f;// 默认音量
+    private float mainVolume = 0.5f;// 默认音量
+
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float musicVolume = 0.5f;// 音乐音量
+
     [SerializeField]
     private bool playOnStart = true;
+
     [SerializeField]
     private float defaultFadeDuration = 1f;// 默认淡入淡出时间
 
     private Coroutine fadeCoroutine;
-    private float targetVolume;
 
-    private const string VolumeKey = "MusicVolume";
+    private const string MainVolumeKey = "MainVolume";
+    private const string MusicVolumeKey = "MusicVolume";
 
-    protected override void Awake()
+    protected override async void Awake()
     {
         base.Awake();
+        // 创建音频源对象池
+        audioPool = new ObjectPool<AudioSource>(
+            () => { return new GameObject().AddComponent<AudioSource>(); },
+            null,
+            (a) => { audioSourceRecycle(a); },
+            (a) => { Destroy(a.gameObject); },
+            10,
+            true);
         // 设置音频源，获取组件
-        if (audioSource == null)
-            audioSource = GetComponent<AudioSource>();
+        if (musicSource == null)
+            musicSource = GetComponent<AudioSource>();
         // 如果没有音频源，则添加一个新的音频源组件
-        if (audioSource == null)
-            audioSource = gameObject.AddComponent<AudioSource>();
+        if (musicSource == null)
+            musicSource = gameObject.AddComponent<AudioSource>();
 
-        audioSource.playOnAwake = false;
-        audioSource.loop = true;
-        audioSource.spatialBlend = 0f; // 2D 音频
+        musicSource.playOnAwake = false;
+        musicSource.loop = true;
+        musicSource.spatialBlend = 0f; // 2D 音频
 
-        float savedVolume = PlayerPrefs.GetFloat(VolumeKey, defaultVolume);
-        SetVolume(savedVolume, false);
+        float savedVolume = PlayerPrefs.GetFloat(MainVolumeKey, mainVolume);
     }
+
+    private void audioSourceRecycle(AudioSource src)
+    {
+        src.Stop();
+        src.clip = null;
+        src.volume = 1f;
+        src.pitch = 1f;
+        src.loop = false;
+        src.gameObject.transform.position = Vector3.zero;
+    }
+
 
     private void Start()
     {
@@ -59,7 +86,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
         // 如果音乐为空，则直接返回
         if (clip == null) return;
         // 如果音乐正在播放，并且当前播放的音乐和要播放的音乐相同，则直接返回
-        if (audioSource.clip == clip && audioSource.isPlaying)
+        if (musicSource.clip == clip && musicSource.isPlaying)
             return;
         // 如果淡入淡出时间小于0，则使用默认淡入淡出时间
         if (fadeDuration < 0)
@@ -78,20 +105,20 @@ public class MusicManager : SingleMomoBase<MusicManager>
     {
         Debug.Log("SwitchMusicRoutine in");
         // 如果音乐正在播放，并且淡入淡出时间大于0，则淡出音乐
-        if (audioSource.isPlaying && fadeDuration > 0f)
+        if (musicSource.isPlaying && fadeDuration > 0f)
             yield return FadeTo(0f, fadeDuration);
 
-        audioSource.Stop();
-        audioSource.clip = clip;
-        audioSource.loop = loop;
-        audioSource.volume = 0f;
-        audioSource.Play();
+        musicSource.Stop();
+        musicSource.clip = clip;
+        musicSource.loop = loop;
+        musicSource.volume = 0f;// 最初音量为0，后续淡入
+        musicSource.Play();
 
         // 如果淡入淡出时间大于0，则淡入音乐，否则直接设置音量为目标音量
         if (fadeDuration > 0f)
-            yield return FadeTo(targetVolume, fadeDuration);
+            yield return FadeTo(mainVolume * musicVolume, fadeDuration);
         else
-            audioSource.volume = targetVolume;
+            musicSource.volume = mainVolume * musicVolume;
 
         fadeCoroutine = null;
     }
@@ -102,7 +129,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
     public void StopMusic(float fadeDuration = -1f)
     {
         // 如果音乐没有播放，则直接返回
-        if (!audioSource.isPlaying) return;
+        if (!musicSource.isPlaying) return;
 
         // 如果淡入淡出时间小于0，则使用默认淡入淡出时间
         if (fadeDuration < 0)
@@ -120,8 +147,8 @@ public class MusicManager : SingleMomoBase<MusicManager>
         if (fadeDuration > 0f)
             yield return FadeTo(0f, fadeDuration);
 
-        audioSource.Stop();
-        audioSource.clip = null;
+        musicSource.Stop();
+        musicSource.clip = null;
         fadeCoroutine = null;
     }
 
@@ -130,14 +157,14 @@ public class MusicManager : SingleMomoBase<MusicManager>
     /// </summary>
     public void PauseMusic()
     {
-        audioSource.Pause();
+        musicSource.Pause();
     }
     /// <summary>
     /// 播放音乐
     /// </summary>
     public void ResumeMusic()
     {
-        audioSource.UnPause();
+        musicSource.UnPause();
     }
 
     /// <summary>
@@ -145,40 +172,58 @@ public class MusicManager : SingleMomoBase<MusicManager>
     /// </summary>
     /// <param name="volume">音量</param>
     /// <param name="save">是否保存</param>
-    public void SetVolume(float volume, bool save = true)
+    public void SetMainVolume(float volume, bool save = true)
     {
-        targetVolume = Mathf.Clamp01(volume);
-        audioSource.volume = targetVolume;
+        mainVolume = Mathf.Clamp01(volume);// 限制在0-1
+        musicSource.volume = mainVolume * musicVolume;
 
         if (save)
         {
-            PlayerPrefs.SetFloat(VolumeKey, targetVolume);
+            PlayerPrefs.SetFloat(MainVolumeKey, mainVolume);
             PlayerPrefs.Save();
         }
     }
 
-    /// <summary>
-    /// 获取当前音量
-    /// </summary>
-    /// <returns>音量</returns>
-    public float GetVolume()
+
+
+    public void SetMusicVolume(float volume, bool save = true)
     {
-        return targetVolume;
+        musicVolume = Mathf.Clamp01(volume);
+        musicSource.volume = mainVolume * musicVolume;
+
+        if (save)
+        {
+            PlayerPrefs.SetFloat(MusicVolumeKey, musicVolume);
+            PlayerPrefs.Save();
+        }
+
+    }
+
+    public float GetMainVolume()
+    {
+        return mainVolume;
+    }
+
+    public float GetMusicVolume()
+    {
+        return musicVolume;
     }
 
     private IEnumerator FadeTo(float target, float duration)
     {
         // 获取当前音量
-        float start = audioSource.volume;
+        float start = musicSource.volume;
         float time = 0f;
 
         // 逐渐改变音量
         while (time < duration)
         {
             time += Time.unscaledDeltaTime;
-            audioSource.volume = Mathf.Lerp(start, target, time / duration);
+            musicSource.volume = Mathf.Lerp(start, target, time / duration);
             yield return null;
         }
-        audioSource.volume = target;
+        musicSource.volume = target;
     }
+
+
 }
