@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MusicManager : SingleMomoBase<MusicManager>
@@ -8,6 +9,8 @@ public class MusicManager : SingleMomoBase<MusicManager>
     private AudioSource musicSource;
 
     ObjectPool<AudioSource> audioPool;
+
+    private List<AudioSource> activitSFXSources;
 
     [Header("Settings")]
     [SerializeField]
@@ -41,10 +44,11 @@ public class MusicManager : SingleMomoBase<MusicManager>
     {
         base.Awake();
         // 创建音频源对象池
+        activitSFXSources = new List<AudioSource>();
         audioPool = new ObjectPool<AudioSource>(
             () => { return new GameObject().AddComponent<AudioSource>(); },
-            (a) => { a.spatialBlend = 1; },
-            (a) => { audioSourceRecycle(a); },
+            null,
+            audioSourceRecycle,
             (a) => { Destroy(a.gameObject); },
             10,
             true);
@@ -62,6 +66,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
         float savedVolume = PlayerPrefs.GetFloat(MainVolumeKey, mainVolume);
     }
 
+
     private void audioSourceRecycle(AudioSource src)
     {
         src.Stop();
@@ -70,6 +75,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
         src.pitch = 1f;
         src.loop = false;
         src.gameObject.transform.position = Vector3.zero;
+        activitSFXSources.Remove(src);
     }
 
 
@@ -106,15 +112,17 @@ public class MusicManager : SingleMomoBase<MusicManager>
         Debug.Log("PlayBGM");
     }
 
-    public PoolHandle<AudioSource> Play3DSFX(AudioClip clip, Vector3 positon, float volume = 1f, bool loop = false)
+    public PoolHandle<AudioSource> Play3DSFX(AudioClip clip, Vector3 positon, bool loop = false)
     {
         if (clip == null) return null;// 如果音效为空，则直接返回
 
         AudioSource sfxSource = audioPool.Get();// 从对象池中获取一个音频源
+        sfxSource.spatialBlend = 1;// 设置音效为3D音效
         sfxSource.gameObject.transform.position = positon;// 设置音效的位置
         sfxSource.clip = clip;// 设置音效的音频剪辑
-        sfxSource.volume = mainVolume * sfxVolume * volume;// 设置音效的音量，音量为主音量 * 音效音量 * 传入的音量
+        sfxSource.volume = mainVolume * sfxVolume;// 设置音效的音量，音量为主音量 * 音效音量
         sfxSource.loop = loop;// 设置音效是否循环
+        activitSFXSources.Add(sfxSource);// 将音效源添加到活动音效源列表中
         sfxSource.Play();
 
         
@@ -225,14 +233,35 @@ public class MusicManager : SingleMomoBase<MusicManager>
 
     }
 
-    public float GetMainVolume()
+    public void SetSfxVolume(float volume, bool save = true)
     {
-        return mainVolume;
+        sfxVolume = Mathf.Clamp01(volume);
+        foreach (var sfxSource in activitSFXSources)
+        {
+            if (sfxSource != null)
+                sfxSource.volume = mainVolume * sfxVolume;
+        }
+
+        if (save)
+        {
+            PlayerPrefs.SetFloat("SFXVolume", sfxVolume);
+            PlayerPrefs.Save();
+        }
     }
 
-    public float GetMusicVolume()
+    public float MainVolume
     {
-        return musicVolume;
+        get { return mainVolume; }
+    }
+
+    public float MusicVolume
+    {
+        get { return musicVolume; }
+    }
+
+    public float SfxVolume
+    {
+        get { return sfxVolume; }
     }
 
     private IEnumerator FadeTo(float target, float duration)
