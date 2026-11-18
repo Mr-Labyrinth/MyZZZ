@@ -21,8 +21,13 @@ public class MusicManager : SingleMomoBase<MusicManager>
     [SerializeField]
     private float musicVolume = 0.5f;// 音乐音量
 
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float sfxVolume = 0.5f;// 音效音量
+
     [SerializeField]
     private bool playOnStart = true;
+    
 
     [SerializeField]
     private float defaultFadeDuration = 1f;// 默认淡入淡出时间
@@ -32,13 +37,13 @@ public class MusicManager : SingleMomoBase<MusicManager>
     private const string MainVolumeKey = "MainVolume";
     private const string MusicVolumeKey = "MusicVolume";
 
-    protected override async void Awake()
+    protected override void Awake()
     {
         base.Awake();
         // 创建音频源对象池
         audioPool = new ObjectPool<AudioSource>(
             () => { return new GameObject().AddComponent<AudioSource>(); },
-            null,
+            (a) => { a.spatialBlend = 1; },
             (a) => { audioSourceRecycle(a); },
             (a) => { Destroy(a.gameObject); },
             10,
@@ -101,6 +106,38 @@ public class MusicManager : SingleMomoBase<MusicManager>
         Debug.Log("PlayBGM");
     }
 
+    public PoolHandle<AudioSource> Play3DSFX(AudioClip clip, Vector3 positon, float volume = 1f, bool loop = false)
+    {
+        if (clip == null) return null;// 如果音效为空，则直接返回
+
+        AudioSource sfxSource = audioPool.Get();// 从对象池中获取一个音频源
+        sfxSource.gameObject.transform.position = positon;// 设置音效的位置
+        sfxSource.clip = clip;// 设置音效的音频剪辑
+        sfxSource.volume = mainVolume * sfxVolume * volume;// 设置音效的音量，音量为主音量 * 音效音量 * 传入的音量
+        sfxSource.loop = loop;// 设置音效是否循环
+        sfxSource.Play();
+
+        
+        // 如果音效不循环，则在播放完毕后释放音效源
+        if (!loop)
+            StartCoroutine(ReleaseSFXAfterPlay(sfxSource));
+
+        // 返回音效源的句柄，方便外部控制音效源的释放
+        return new PoolHandle<AudioSource>(sfxSource, audioPool);
+    }
+
+    private IEnumerator ReleaseSFXAfterPlay(AudioSource sfxSource)
+    {
+        // 等一帧确保 Play() 已生效
+        yield return null;
+
+        while (sfxSource != null && sfxSource.isPlaying)
+            yield return null;
+
+        if (sfxSource != null)
+            audioPool.Release(sfxSource);
+    }
+
     private IEnumerator SwitchMusicRoutine(AudioClip clip, bool loop, float fadeDuration)
     {
         Debug.Log("SwitchMusicRoutine in");
@@ -122,9 +159,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
 
         fadeCoroutine = null;
     }
-    /// <summary>
-    /// 停止音乐
-    /// </summary>
+
     /// <param name="fadeDuration">淡出时间</param>
     public void StopMusic(float fadeDuration = -1f)
     {
@@ -152,24 +187,17 @@ public class MusicManager : SingleMomoBase<MusicManager>
         fadeCoroutine = null;
     }
 
-    /// <summary>
-    /// 停止音乐
-    /// </summary>
     public void PauseMusic()
     {
         musicSource.Pause();
     }
-    /// <summary>
-    /// 播放音乐
-    /// </summary>
+
     public void ResumeMusic()
     {
         musicSource.UnPause();
     }
 
-    /// <summary>
-    /// 设置音量
-    /// </summary>
+
     /// <param name="volume">音量</param>
     /// <param name="save">是否保存</param>
     public void SetMainVolume(float volume, bool save = true)
@@ -183,8 +211,6 @@ public class MusicManager : SingleMomoBase<MusicManager>
             PlayerPrefs.Save();
         }
     }
-
-
 
     public void SetMusicVolume(float volume, bool save = true)
     {
