@@ -39,6 +39,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
 
     private const string MainVolumeKey = "MainVolume";
     private const string MusicVolumeKey = "MusicVolume";
+    private const string SFXVolumeKey = "SFXVolume";
 
     protected override void Awake()
     {
@@ -63,7 +64,9 @@ public class MusicManager : SingleMomoBase<MusicManager>
         musicSource.loop = true;
         musicSource.spatialBlend = 0f; // 2D “Ù∆µ
 
-        float savedVolume = PlayerPrefs.GetFloat(MainVolumeKey, mainVolume);
+        mainVolume = PlayerPrefs.GetFloat(MainVolumeKey, mainVolume);
+        musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, musicVolume);
+        sfxVolume = PlayerPrefs.GetFloat(SFXVolumeKey, sfxVolume);
     }
 
 
@@ -244,7 +247,7 @@ public class MusicManager : SingleMomoBase<MusicManager>
 
         if (save)
         {
-            PlayerPrefs.SetFloat("SFXVolume", sfxVolume);
+            PlayerPrefs.SetFloat(SFXVolumeKey, sfxVolume);
             PlayerPrefs.Save();
         }
     }
