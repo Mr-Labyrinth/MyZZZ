@@ -95,14 +95,16 @@ public class UIManager : MonoBehaviour
 
     private void EnsureEventSystem()
     {
-        if (FindObjectOfType<EventSystem>() != null) return;
+        if (FindFirstObjectByType<EventSystem>() != null) return;
+
         var go = new GameObject("[EventSystem]");
         go.transform.SetParent(transform, false);
         go.AddComponent<EventSystem>();
+
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
 #else
-        go.AddComponent<StandaloneInputModule>();
+    go.AddComponent<StandaloneInputModule>();
 #endif
     }
 
