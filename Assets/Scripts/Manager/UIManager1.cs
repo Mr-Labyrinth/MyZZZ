@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class UIManager : SingleMomoBase<UIManager>
+public class UIManager1 : SingleMomoBase<UIManager1>
 {
     [SerializeField]
     private UIConfig config;
