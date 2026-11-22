@@ -33,6 +33,7 @@ public class UIManager : MonoBehaviour
     private Transform _hiddenRoot;
     private bool _inited;
 
+    // Awake 方法在 UIManager 实例化时调用，确保单例模式，并初始化 UIManager
     private void Awake()
     {
         if (_instance != null && _instance != this) { Destroy(gameObject); return; }
@@ -43,6 +44,7 @@ public class UIManager : MonoBehaviour
 
     private void OnDestroy() { if (_instance == this) _instance = null; }
 
+    // Update 方法在每帧调用，检查是否按下 Escape 键，如果按下则关闭最上层的弹窗
     private void Update()
     {
         if (!closeOnEscape) return;
@@ -51,6 +53,7 @@ public class UIManager : MonoBehaviour
 #endif
     }
 
+    // 初始化 UIManager，创建 Canvas、EventSystem 和 UI 层级，并设置 Prefab 加载器
     private void Init()
     {
         if (_inited) return;
@@ -68,6 +71,7 @@ public class UIManager : MonoBehaviour
             _layers[level] = CreateLayer(level);
     }
 
+    // 创建一个 Canvas 作为 UI 根节点，并设置其属性
     private Canvas CreateCanvas()
     {
         var go = new GameObject("[UICanvas]", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -82,6 +86,7 @@ public class UIManager : MonoBehaviour
         return canvas;
     }
 
+    // 创建一个 UI 层级的 RectTransform，并将其作为 rootCanvas 的子对象
     private RectTransform CreateLayer(UILevel level)
     {
         var go = new GameObject(level.ToString(), typeof(RectTransform));
@@ -90,9 +95,17 @@ public class UIManager : MonoBehaviour
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
         rt.localScale = Vector3.one;
+
+        if(level == UILevel.HUD)
+        {
+            var hudCanvas = go.AddComponent<Canvas>();
+            hudCanvas.overrideSorting = true;
+            hudCanvas.sortingOrder = 0;
+        }
         return rt;
     }
 
+    // 确保场景中存在 EventSystem，如果不存在则创建一个新的 EventSystem
     private void EnsureEventSystem()
     {
         if (FindFirstObjectByType<EventSystem>() != null) return;
@@ -108,6 +121,7 @@ public class UIManager : MonoBehaviour
 #endif
     }
 
+    // 根据指定的 Controller 类型打开 UI 窗口，如果已经打开则置顶
     public T Open<T>(object arg = null) where T : ControllerBase
     {
         var attr = GetAttr(typeof(T));
@@ -115,6 +129,7 @@ public class UIManager : MonoBehaviour
         return OpenByPath(attr.Path, attr.Level, arg) as T;
     }
 
+    // 打开指定路径的 UI 窗口，如果已经打开则置顶
     public ControllerBase OpenByPath(string path, UILevel level, object arg = null)
     {
         if (string.IsNullOrEmpty(path)) { Debug.LogError("[UIManager] path 为空"); return null; }
@@ -147,6 +162,7 @@ public class UIManager : MonoBehaviour
         return ctrl;
     }
 
+    // 将 UI 窗口激活并显示在对应层级
     private void Activate(ControllerBase ctrl, object arg)
     {
         ctrl.transform.SetParent(_layers[ctrl.Level], false);
@@ -156,6 +172,7 @@ public class UIManager : MonoBehaviour
         if (ctrl.Level == UILevel.Popup) PushPopup(ctrl);
     }
 
+    // 关闭指定的 UI 窗口，如果是弹窗则从弹窗栈中移除
     public void Close(ControllerBase ctrl)
     {
         if (ctrl == null || !ctrl.IsOpened) return;
@@ -165,11 +182,13 @@ public class UIManager : MonoBehaviour
         ctrl.gameObject.SetActive(false);
     }
 
+    // 关闭指定路径的 UI 窗口
     public void Close(string path)
     {
         if (_controllers.TryGetValue(path, out var ctrl)) Close(ctrl);
     }
 
+    // 关闭最上层的弹窗，如果没有弹窗则不做任何操作
     public void CloseTopPopup()
     {
         for (int i = _popupStack.Count - 1; i >= 0; i--)
@@ -180,12 +199,14 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // 将弹窗控制器压入弹窗栈，如果已经存在则移除后再添加到末尾
     private void PushPopup(ControllerBase ctrl)
     {
         _popupStack.Remove(ctrl);
         _popupStack.Add(ctrl);
     }
 
+    // 清空 UI 缓存，回收所有控制器并清空弹窗栈
     public void ClearCache()
     {
         foreach (var kv in _controllers) if (kv.Value != null) kv.Value.Recycle();
@@ -193,6 +214,7 @@ public class UIManager : MonoBehaviour
         _popupStack.Clear();
     }
 
+    // 获取指定类型的 UIFormAttribute，如果没有则返回 null，并缓存结果
     private UIFormAttribute GetAttr(Type type)
     {
         if (_attrCache.TryGetValue(type, out var attr)) return attr;
