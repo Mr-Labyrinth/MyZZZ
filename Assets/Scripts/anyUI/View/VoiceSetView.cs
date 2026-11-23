@@ -1,9 +1,12 @@
-using UnityEngine;
+using UnityEngine.UI;
 
 public class VoiceSetView : ViewBase
 {
-    public override void Bind()
-    {
-        throw new System.NotImplementedException();
-    }
+    public Slider mainVoice;
+    public Text mainVoiceT;
+    public Slider musicVoice;
+    public Text musicVoiceT;
+    public Slider sfxVoice;
+    public Text sfxVoiceT;
+    public override void Bind() { }
 }
