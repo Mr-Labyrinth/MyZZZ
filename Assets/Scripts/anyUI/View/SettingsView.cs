@@ -1,16 +1,15 @@
 using UnityEngine;
+using UnityEngine.UI;
 
-public class SettingsView : MonoBehaviour
+public class SettingsView : ViewBase
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public Toggle voiceToggle;
+    public Toggle gameToggle;
+    public Toggle inputToggle;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public Button closePanleButton;
+    public Button exitGameButton;
+
+    public RectTransform contentRoot;
+    public override void Bind() { }
 }
