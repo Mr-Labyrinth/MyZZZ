@@ -1,6 +1,6 @@
 using UnityEngine.UI;
 
-public class VoiceSetView : ViewBase
+public class VoiceSettingView : ViewBase
 {
     public Slider mainVoice;
     public Text mainVoiceT;

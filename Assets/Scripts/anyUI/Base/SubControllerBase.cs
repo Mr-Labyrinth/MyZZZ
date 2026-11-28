@@ -27,4 +27,6 @@ public abstract class SubControllerBase : MonoBehaviour
         IsShown = false;
         gameObject.SetActive(false);
     }
+
+    public virtual void OnDestroy() { }
 }
