@@ -11,9 +11,9 @@ public class PlayerBigSkillStartState : PlayerStateBase
         base.Enter();
 
         // ÇÐ»»¾µÍ·
-        CameraManager.INSTANCE.cm_brain.DefaultBlend =
+        CameraManager.Instance.cm_brain.DefaultBlend =
             new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
-        CameraManager.INSTANCE.freeLookCamera.SetActive(false);
+        CameraManager.Instance.freeLookCamera.SetActive(false);
         playerModel.bigSkillStartShot.SetActive(true);
 
         //²¥·Å¶¯»­

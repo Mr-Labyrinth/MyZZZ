@@ -9,10 +9,10 @@ public class PlayerBigSkillEndState : PlayerStateBase
 
         // ÇÐ»»¾µÍ·
         playerModel.bigSkillShot.SetActive(false);
-        CameraManager.INSTANCE.cm_brain.DefaultBlend =
+        CameraManager.Instance.cm_brain.DefaultBlend =
             new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1f);
-        CameraManager.INSTANCE.freeLookCamera.SetActive(true);
-        CameraManager.INSTANCE.ResetFreeLookCamera();
+        CameraManager.Instance.freeLookCamera.SetActive(true);
+        CameraManager.Instance.ResetFreeLookCamera();
 
         // ²¥·Å¹¥»÷ºóÒ¡¶¯»­
         playerController.PlayAnimation("BigSkill_End", 0.0f);

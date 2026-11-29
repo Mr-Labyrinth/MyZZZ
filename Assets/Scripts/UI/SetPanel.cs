@@ -20,9 +20,9 @@ public class SetPanel : MonoBehaviour
 
     private void OnEnable()
     {
-        mainSlider.value = MusicManager.INSTANCE.MainVolume;
-        musicSlider.value = MusicManager.INSTANCE.MusicVolume;
-        soundSlider.value = MusicManager.INSTANCE.SfxVolume;
+        mainSlider.value = MusicManager.Instance.MainVolume;
+        musicSlider.value = MusicManager.Instance.MusicVolume;
+        soundSlider.value = MusicManager.Instance.SfxVolume;
 
         OnMainValueChanged(mainSlider.value);
         OnMusicValueChanged(musicSlider.value);
@@ -33,21 +33,21 @@ public class SetPanel : MonoBehaviour
     {
         int displayValue = Mathf.RoundToInt(value * 100);
         mainValueView.text = displayValue.ToString() + "%";
-        MusicManager.INSTANCE.SetMainVolume(value);
+        MusicManager.Instance.SetMainVolume(value);
     }
 
     private void OnMusicValueChanged(float value)
     {
         int displayValue = Mathf.RoundToInt(value * 100);
         musicValueView.text = displayValue.ToString() + "%";
-        MusicManager.INSTANCE.SetMusicVolume(value);
+        MusicManager.Instance.SetMusicVolume(value);
     }
 
     private void OnSoundValueChanged(float value)
     {
         int displayValue = Mathf.RoundToInt(value * 100);
         soundValueView.text = displayValue.ToString() + "%";
-        MusicManager.INSTANCE.SetSfxVolume(value);
+        MusicManager.Instance.SetSfxVolume(value);
     }
 
     private void OnDestroy()

@@ -9,7 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3963359090915275230}
-  - component: {fileID: 5077117084960525483}
+  - component: {fileID: -6228301842663290320}
+  - component: {fileID: 8555796800093088119}
   m_Layer: 5
   m_Name: Voice
   m_TagString: Untagged
@@ -39,7 +40,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &5077117084960525483
+--- !u!114 &-6228301842663290320
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -48,15 +49,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 143436327763956640}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 255bad1a474da0a41adba12aa58ba2f0, type: 3}
+  m_Script: {fileID: 11500000, guid: 3b3931eb5ccc06149a4589e1e43ffa1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainSlider: {fileID: 1297642882659973059}
-  musicSlider: {fileID: 1707150227170791098}
-  soundSlider: {fileID: 1637161621931624192}
-  mainValueView: {fileID: 5366843315981880464}
-  musicValueView: {fileID: 7920178661461633802}
-  soundValueView: {fileID: 5278410510807711805}
+--- !u!114 &8555796800093088119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143436327763956640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69c069c8334ebb4bb21ea18a3daf88c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mainVoice: {fileID: 1297642882659973059}
+  mainVoiceT: {fileID: 5366843315981880464}
+  musicVoice: {fileID: 1707150227170791098}
+  musicVoiceT: {fileID: 7920178661461633802}
+  sfxVoice: {fileID: 1637161621931624192}
+  sfxVoiceT: {fileID: 5278410510807711805}
 --- !u!1 &547426983338051246
 GameObject:
   m_ObjectHideFlags: 0

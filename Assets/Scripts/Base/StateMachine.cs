@@ -81,9 +81,9 @@ public class StateMachine
     private void EnterCurrentState()
     {
         currentState.Enter();
-        MonoManager.INSTANCE.AddUpdateAction(currentState.Update);
-        MonoManager.INSTANCE.AddFixedUpdateAction(currentState.FixedUpdate);
-        MonoManager.INSTANCE.AddLateUpdateAction(currentState.LateUpdate);
+        MonoManager.Instance.AddUpdateAction(currentState.Update);
+        MonoManager.Instance.AddFixedUpdateAction(currentState.FixedUpdate);
+        MonoManager.Instance.AddLateUpdateAction(currentState.LateUpdate);
     }
 
     /// <summary>
@@ -92,9 +92,9 @@ public class StateMachine
     private void ExitCurrentState()
     {
         currentState.Exit();
-        MonoManager.INSTANCE.RemoveUpdateAction(currentState.Update);
-        MonoManager.INSTANCE.RemoveFixedUpdateAction(currentState.FixedUpdate);
-        MonoManager.INSTANCE.RemoveLateUpdateAction(currentState.LateUpdate);
+        MonoManager.Instance.RemoveUpdateAction(currentState.Update);
+        MonoManager.Instance.RemoveFixedUpdateAction(currentState.FixedUpdate);
+        MonoManager.Instance.RemoveLateUpdateAction(currentState.LateUpdate);
     }
 
     /// <summary>

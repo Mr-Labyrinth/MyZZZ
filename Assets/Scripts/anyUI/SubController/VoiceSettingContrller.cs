@@ -19,9 +19,9 @@ public class VoiceSettingContrller : SubControllerBase
     {
         base.OnShow();
 
-        _view.mainVoice.value = MusicManager.INSTANCE.MainVolume;
-        _view.musicVoice.value = MusicManager.INSTANCE.MusicVolume;
-        _view.sfxVoice.value = MusicManager.INSTANCE.SfxVolume;
+        _view.mainVoice.value = MusicManager.Instance.MainVolume;
+        _view.musicVoice.value = MusicManager.Instance.MusicVolume;
+        _view.sfxVoice.value = MusicManager.Instance.SfxVolume;
     }
 
     public override void OnDestroy()
@@ -35,19 +35,19 @@ public class VoiceSettingContrller : SubControllerBase
 
     private void OnMainValueChenge(float value)
     {
-        MusicManager.INSTANCE.SetMainVolume(value);
+        MusicManager.Instance.SetMainVolume(value);
         _view.mainVoiceT.text = $"{value}%";
     }
 
     private void OnMusicValueChenge(float value)
     {
-        MusicManager.INSTANCE.SetMusicVolume(value);
+        MusicManager.Instance.SetMusicVolume(value);
         _view.musicVoiceT.text = $"{value}";
     }
 
     private void OnSfxValueCheng(float value)
     {
-        MusicManager.INSTANCE.SetSfxVolume(value);
+        MusicManager.Instance.SetSfxVolume(value);
         _view.sfxVoiceT.text = $"{value}";
     }
 

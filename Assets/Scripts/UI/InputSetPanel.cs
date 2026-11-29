@@ -39,7 +39,7 @@ public class InputSetPanel : MonoBehaviour
 
     private float getGain(string Name)
     {
-        var controller = CameraManager.INSTANCE.Controller;
+        var controller = CameraManager.Instance.Controller;
         for (int i = 0; i < controller.Controllers.Count; i++)
         {
             if (controller.Controllers[i].Name == Name)
@@ -52,7 +52,7 @@ public class InputSetPanel : MonoBehaviour
 
     private void setGain(string Name, float gain)
     {
-        var controller = CameraManager.INSTANCE.Controller;
+        var controller = CameraManager.Instance.Controller;
         for (int i = 0; i < controller.Controllers.Count; i++)
         {
             if (controller.Controllers[i].Name == Name)

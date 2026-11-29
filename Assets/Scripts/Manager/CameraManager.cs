@@ -28,7 +28,7 @@ public class CameraManager : SingleMomoBase<CameraManager>
                 orbitalFollow.VerticalAxis.Value = 0f;
 
                 // 水平角度 (X轴): 范围通常是 -180 到 180[reference:3]
-                orbitalFollow.HorizontalAxis.Value = PlayerController.INSTANCE.transform.eulerAngles.y;
+                orbitalFollow.HorizontalAxis.Value = PlayerController.Instance.transform.eulerAngles.y;
             }
         }
     }

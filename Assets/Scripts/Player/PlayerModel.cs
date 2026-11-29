@@ -42,7 +42,7 @@ public class PlayerModel : MonoBehaviour
     public void Enter(Vector3 pos, Quaternion rot)
     {
         //移除退场逻辑
-        MonoManager.INSTANCE.RemoveUpdateAction(OnExit);
+        MonoManager.Instance.RemoveUpdateAction(OnExit);
 
         #region 设置角色出场位置
         //计算向右的向量
@@ -66,7 +66,7 @@ public class PlayerModel : MonoBehaviour
     public void Exit()
     {
         animator.CrossFade("SwitchOut_Normal", 0.1f);
-        MonoManager.INSTANCE.AddUpdateAction(OnExit);
+        MonoManager.Instance.AddUpdateAction(OnExit);
     }
 
     public void OnExit()
@@ -75,7 +75,7 @@ public class PlayerModel : MonoBehaviour
         if (IsAnimationEnd())
         {
             gameObject.SetActive(false);
-            MonoManager.INSTANCE.RemoveUpdateAction(OnExit);
+            MonoManager.Instance.RemoveUpdateAction(OnExit);
         }
         #endregion
     }

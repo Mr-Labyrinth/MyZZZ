@@ -2,15 +2,16 @@ using UnityEngine;
 
 public class SingleMomoBase<T> : MonoBehaviour where T : SingleMomoBase<T>
 {
-    public static T INSTANCE;
+    public static T Instance;
 
     protected virtual void Awake()
     {
-        if( INSTANCE != null)
+        if( Instance != null && Instance != this)
         {
             Debug.LogError(this + "²»·ûºÏµ¥Àý");
+            Destroy(this.gameObject);
         }
-        INSTANCE = (T)this;
+        Instance = (T)this;
     }
 
     protected virtual void OnDestroy()
@@ -20,7 +21,7 @@ public class SingleMomoBase<T> : MonoBehaviour where T : SingleMomoBase<T>
 
     public void Destroy()
     {
-        INSTANCE = null;
+        Instance = null;
     }
 
 }

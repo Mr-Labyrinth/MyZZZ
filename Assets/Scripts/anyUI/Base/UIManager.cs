@@ -4,22 +4,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class UIManager : MonoBehaviour
+public class UIManager : SingleMomoBase<UIManager>
 {
-    private static UIManager _instance;
-    public static UIManager Instance
-    {
-        get
-        {
-            if (_instance == null)
-            {
-                var go = new GameObject("[UIManager]");
-                _instance = go.AddComponent<UIManager>();
-            }
-            return _instance;
-        }
-    }
-
+    
     [Header("基础设置")]
     // 关闭最上层弹窗的快捷键，默认是 Esc
     [SerializeField] private bool closeOnEscape = true;
@@ -38,16 +25,13 @@ public class UIManager : MonoBehaviour
     private bool _inited;
 
     // Awake 方法确保 UIManager 是单例，并在场景中创建必要的 Canvas 和层级节点
-    private void Awake()
+    protected override void Awake()
     {
-        if (_instance != null && _instance != this) { Destroy(gameObject); return; }
-        _instance = this;
+        base.Awake();
+        Debug.Log("UI Manager Awake");
         DontDestroyOnLoad(gameObject);
         Init();
     }
-
-    // OnDestroy 方法在 UIManager 被销毁时清理单例引用
-    private void OnDestroy() { if (_instance == this) _instance = null; }
 
     // Update 方法监听 Esc 键，关闭最上层弹窗
     private void Update()
@@ -106,7 +90,7 @@ public class UIManager : MonoBehaviour
 
         var scaler = go.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.referenceResolution = new Vector2(800, 600);
         scaler.matchWidthOrHeight = 0.5f;
 
         return go;
