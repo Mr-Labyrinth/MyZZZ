@@ -6,32 +6,53 @@ public class GameManager : SingleMomoBase<GameManager>
     private bool isSettingsOpen = false;
 
     private SettingsController settingsController;
+    private InputSystem inputActions;
 
     protected override void Awake()
     {
         base.Awake();
         DontDestroyOnLoad(gameObject);
         DOTween.Init(true,true,LogBehaviour.Default).SetCapacity(500,100);
-        InputManager.Instance.inputActions.Enable();
+        inputActions = InputManager.Instance.inputActions;
+        inputActions.Enable();
+        SetEvent();
     }
 
-    private void Update()
+    private void SetEvent()
     {
-        if (InputManager.Instance.inputActions.UI.Esc.triggered)
+        inputActions.UI.Esc.performed += ctx =>
         {
-            Debug.Log("Esc key pressed");
             if (!isSettingsOpen)
             {
-                Debug.Log("Opening settings menu");
                 settingsController = UIManager.Instance.Open<SettingsController>();
+                StopGame();
                 isSettingsOpen = true;
             }
             else if (isSettingsOpen)
             {
-                Debug.Log("Closing settings menu");
                 UIManager.Instance.Close(settingsController);
+                ResumeGame();
                 isSettingsOpen = false;
             }
-        }
+        };
+    }
+
+    private void Update()
+    {
+        
+    }
+
+    private void StopGame()
+    {
+        Time.timeScale = 0f;
+        inputActions.Player.Disable();
+        InputManager.Instance.UnLockMouse();
+    }
+
+    private void ResumeGame()
+    {
+        Time.timeScale = 1f;
+        inputActions.Player.Enable();
+        InputManager.Instance.LockMouse();
     }
 }
